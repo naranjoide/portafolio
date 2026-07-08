@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Acceso restringido</title>
+<!-- A propósito sin CSS: esto es solo una traba de conveniencia, no seguridad real.
+     Cualquiera que vea el código fuente puede leer el hash de abajo. -->
+</head>
+<body>
+<p>Verificando acceso...</p>
+
+<script>
+  // Hash SHA-256 de la contraseña actual. Contraseña por defecto: changeme2026
+  // CAMBIALA: abrí generar-hash.html, escribí tu clave nueva y pegá el hash que te da acá abajo.
+  const PASSWORD_HASH = "72232ccfa7fc5349bb11512a0e673fc47006fe74c3c7371711fb9694e9dd47f3";
+
+  async function sha256(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  (async () => {
+    const input = prompt("Contraseña de administrador:");
+    if (input === null) {
+      location.href = "../index.html";
+      return;
+    }
+    const hash = await sha256(input);
+    if (hash === PASSWORD_HASH) {
+      sessionStorage.setItem("admin-auth", "ok");
+      location.href = "dashboard.html";
+    } else {
+      alert("Acceso denegado");
+      location.href = "../index.html";
+    }
+  })();
+</script>
+</body>
+</html>
